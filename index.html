@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estratégia do Guinho - VIP</title>
+    <style>
+        :root {
+            --bg-color: #0f0f13; /* Fundo geral mais escuro */
+            --panel-bg: #1a1a1e; /* Fundo dos painéis e grid */
+            --primary: #00ff66; /* Verde Neon Título */
+            --secondary: #b026ff; /* Roxo */
+            --win: #ffff00; /* Amarelo Vitória */
+            --toggle: #00e5ff; /* Ciano Botão Troca */
+            --copiar: #2ecc71; /* Verde Botão Copiar */
+            --text: #e4e4e7;
+            --test: #ff3366;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* --- TELA DE LOGIN --- */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .login-box {
+            background-color: var(--panel-bg);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 100%;
+        }
+
+        .login-box h2 { color: var(--primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .login-box p { color: #888; margin-bottom: 25px; font-size: 14px; }
+        .login-box input {
+            width: 100%; background-color: #000; border: 1px solid var(--secondary); color: #fff;
+            padding: 15px; font-size: 16px; border-radius: 5px; text-align: center; outline: none; margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        
+        .btn-login { width: 100%; margin-bottom: 15px; }
+        
+        .btn-teste {
+            width: 100%;
+            background-color: transparent;
+            border: 1px solid var(--test);
+            color: var(--test);
+        }
+        .btn-teste:hover { background-color: var(--test); color: #fff; box-shadow: 0 0 15px rgba(255,51,102,0.4); }
+        .btn-teste:disabled { border-color: #555; color: #555; cursor: not-allowed; background: transparent; box-shadow: none; }
+
+        /* --- APP PRINCIPAL --- */
+        #mainApp { display: none; flex-direction: column; align-items: center; width: 100%; padding-bottom: 80px; max-width: 900px;}
+
+        header { 
+            text-align: center; 
+            margin-bottom: 25px; 
+            padding-bottom: 20px; 
+            border-bottom: 2px solid var(--secondary); 
+            width: 100%; 
+        }
+        h1 { 
+            color: var(--primary); 
+            text-transform: uppercase; 
+            font-size: 28px; 
+            letter-spacing: 1px; 
+            text-shadow: 0 0 15px rgba(0, 255, 102, 0.4); 
+            transition: 0.3s; 
+            margin-bottom: 8px;
+        }
+
+        /* --- NOVO PAINEL DE CONTROLES (Baseado na imagem) --- */
+        .controls {
+            background-color: var(--panel-bg); 
+            padding: 25px 20px; 
+            border-radius: 12px; 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column;
+            gap: 20px;
+            align-items: center; 
+            margin-bottom: 30px; 
+            border: 1px solid #2a2a2e; /* Borda bem sutil */
+        }
+
+        .controls-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .controls-row-bottom {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        input[type="number"], input[type="text"] { user-select: text; -webkit-user-select: text; }
+        
+        #sorteioInput {
+            background-color: transparent; 
+            border: 1px solid var(--secondary); 
+            color: #fff;
+            padding: 12px 15px; 
+            font-size: 16px; 
+            border-radius: 6px; 
+            width: 160px; /* Largura ajustada para não cortar texto */
+            text-align: center; 
+            outline: none;
+        }
+        #sorteioInput::placeholder { color: #666; }
+
+        button { 
+            border: none; 
+            padding: 12px 24px; 
+            font-size: 15px; 
+            font-weight: 700; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            text-transform: uppercase; 
+        }
+
+        .btn-conferir { background-color: var(--secondary); color: #fff; }
+        .btn-conferir:hover { background-color: #9010e0; box-shadow: 0 0 15px rgba(176,38,255,0.4); }
+
+        .btn-toggle { background-color: var(--toggle); color: #000; }
+        .btn-toggle:hover { background-color: #00b8cc; box-shadow: 0 0 15px rgba(0,229,255,0.4); }
+
+        #btnCopiar { background-color: var(--copiar); color: #fff; padding: 12px 35px; }
+        #btnCopiar:hover { background-color: #27ae60; box-shadow: 0 0 15px rgba(46,204,113,0.4); }
+
+        /* --- GRID E MILHARES --- */
+        .grid-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); 
+            gap: 12px; 
+            width: 100%; 
+        }
+        
+        .milhar { 
+            background-color: var(--panel-bg); 
+            border: 1px solid #2a2a2e; 
+            color: #fff; 
+            padding: 18px 5px; 
+            text-align: center; 
+            font-size: 16px; 
+            font-weight: bold; 
+            border-radius: 8px; 
+            transition: 0.3s; 
+        }
+
+        .pulse { 
+            background-color: var(--win); 
+            color: #000; 
+            border: 2px solid var(--win); 
+            animation: pulse-anim 1s infinite; 
+            z-index: 10; 
+        }
+
+        @keyframes pulse-anim {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 0, 0.7); }
+            50% { transform: scale(1.15); box-shadow: 0 0 20px 10px rgba(255, 255, 0, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 0, 0); }
+        }
+
+        /* --- BOTÃO FLUTUANTE DE COMPRA --- */
+        #btnComprarFlutuante {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--win);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 900;
+            text-transform: uppercase;
+            text-decoration: none;
+            box-shadow: 0 0 15px var(--win);
+            z-index: 1000;
+            animation: pulse-buy 1.5s infinite;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        @keyframes pulse-buy {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 0, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 255, 0, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 0, 0); }
+        }
+
+        /* --- POPUP DE VITÓRIA --- */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: none; justify-content: center; align-items: center; z-index: 999; }
+        .popup { background-color: var(--panel-bg); border: 2px solid var(--primary); padding: 40px 20px; border-radius: 15px; text-align: center; max-width: 90%; width: 500px; box-shadow: 0 0 30px rgba(0, 255, 102, 0.2); }
+        .popup h2 { color: var(--win); font-size: 26px; margin-bottom: 20px; line-height: 1.4; }
+        .popup button { background-color: var(--primary); color: #000; margin-top: 20px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2>Acesso Restrito</h2>
+            <p>Sistema exclusivo Guinho</p>
+            <input type="text" id="senhaInput" placeholder="Digite a Senha VIP" onkeypress="if(event.key === 'Enter') verificarSenha()">
+            <button class="btn-conferir btn-login" onclick="verificarSenha()">Acessar Versão VIP</button>
+            <button class="btn-teste" id="btnAcessoTeste" onclick="iniciarTeste()">Acesso Teste (Restam 3)</button>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <header>
+            <h1 id="tituloPagina">Estratégia da Direita do Guinho</h1>
+            <p id="subtituloPagina" style="color: #888; font-size: 15px;">Desdobramento 1 ao 5 + Injeção 6 ao 0</p>
+        </header>
+
+        <div class="controls">
+            <div class="controls-row-top">
+                <button id="btnTrocaLado" class="btn-toggle" onclick="trocarLado()">TROCA PARA O LADO ESQUERDO</button>
+                <input type="number" id="sorteioInput" placeholder="Digite 4 dígitos" oninput="if(this.value.length > 4) this.value = this.value.slice(0,4);">
+                <button class="btn-conferir" onclick="conferir()">Conferir</button>
+            </div>
+            
+            <div class="controls-row-bottom" id="containerCopiar">
+                <button id="btnCopiar" onclick="copiarJogos()">Copiar Jogos 📋</button>
+            </div>
+        </div>
+
+        <div class="grid-container" id="gridMilhares">
+            </div>
+    </div>
+
+    <a href="https://mpago.la/1qGVLaH" target="_blank" id="btnComprarFlutuante">Compre aqui a<br>versão completa</a>
+
+    <div class="overlay" id="winModal">
+        <div class="popup">
+            <h2>🎉 PARABÉNS VOCÊ 🫵<br><span id="msgVitoria">ACERTOU UMA MILHAR NA DIREITA INVERTIDA!</span> 🎉</h2>
+            <p style="color: var(--text); margin-bottom: 20px;">Sua estratégia funcionou perfeitamente.</p>
+            <button class="btn-conferir" onclick="fecharPopup()">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        // === SCRIPT DE SEGURANÇA BÁSICA ===
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('keydown', event => {
+            if (event.key === 'F12' || (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'J' || event.key === 'C')) || (event.ctrlKey && (event.key === 'U' || event.key === 'S'))) {
+                event.preventDefault();
+            }
+        });
+        setInterval(() => {
+            const before = new Date().getTime();
+            debugger;
+            const after = new Date().getTime();
+            if (after - before > 100) {
+                document.body.innerHTML = "<h1 style='color:red;text-align:center;margin-top:20%;'>Acesso Negado</h1>";
+            }
+        }, 2000);
+
+        // === SISTEMA DE LOGIN E TESTE ===
+        const SENHA_CORRETA = "3STRATEGIADOGUINHO";
+        let isModoTeste = false;
+
+        window.onload = function() {
+            let acessos = localStorage.getItem("testesGuinho");
+            if (acessos === null) {
+                acessos = 3;
+                localStorage.setItem("testesGuinho", 3);
+            }
+            atualizarBotaoTeste(acessos);
+
+            if (localStorage.getItem("vipGuinho") === "autorizado") {
+                liberarInterface(false);
+            }
+        }
+
+        function atualizarBotaoTeste(acessosRestantes) {
+            const btn = document.getElementById('btnAcessoTeste');
+            if (acessosRestantes <= 0) {
+                btn.textContent = "Acessos Teste Esgotados";
+                btn.disabled = true;
+            } else {
+                btn.textContent = `Acesso Teste (Restam ${acessosRestantes})`;
+            }
+        }
+
+        function verificarSenha() {
+            const inputVal = document.getElementById('senhaInput').value.trim().toUpperCase();
+            if (inputVal === SENHA_CORRETA) {
+                localStorage.setItem("vipGuinho", "autorizado");
+                liberarInterface(false);
+            } else {
+                alert("Senha incorreta! Tente o Acesso Teste se não possuir a senha.");
+                document.getElementById('senhaInput').value = "";
+            }
+        }
+
+        function iniciarTeste() {
+            let acessos = parseInt(localStorage.getItem("testesGuinho"));
+            if (acessos > 0) {
+                acessos--;
+                localStorage.setItem("testesGuinho", acessos);
+                alert("Você está usando a Versão de Teste!\n\nSerão exibidas apenas 25 milhares e o botão de copiar está desativado. Para liberar a matriz 100% e as ferramentas, adquira a versão VIP.");
+                liberarInterface(true); 
+            }
+        }
+
+        function liberarInterface(modoTeste) {
+            isModoTeste = modoTeste;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'flex';
+
+            if (isModoTeste) {
+                document.getElementById('containerCopiar').style.display = 'none'; // Esconde a linha do botão copiar
+                document.getElementById('btnComprarFlutuante').style.display = 'block'; 
+            } else {
+                document.getElementById('containerCopiar').style.display = 'flex';
+                document.getElementById('btnComprarFlutuante').style.display = 'none';
+            }
+
+            renderizarGrid(milharesDireita); 
+        }
+
+        // === SISTEMA DE MATRIZES ===
+        const milharesDireita = [
+            "6123", "6124", "6125", "6134", "6135", "6145", "6234", "6235", "6245", "6345",
+            "7123", "7124", "7125", "7134", "7135", "7145", "7234", "7235", "7245", "7345",
+            "8123", "8124", "8125", "8134", "8135", "8145", "8234", "8235", "8245", "8345",
+            "9123", "9124", "9125", "9134", "9135", "9145", "9234", "9235", "9245", "9345",
+            "0123", "0124", "0125", "0134", "0135", "0145", "0234", "0235", "0245", "0345"
+        ];
+
+        const milharesEsquerda = [
+            "1678", "1679", "1670", "1689", "1680", "1690", "1789", "1780", "1790", "1890",
+            "2678", "2679", "2670", "2689", "2680", "2690", "2789", "2780", "2790", "2890",
+            "3678", "3679", "3670", "3689", "3680", "3690", "3789", "3780", "3790", "3890",
+            "4678", "4679", "4670", "4689", "4680", "4690", "4789", "4780", "4790", "4890",
+            "5678", "5679", "5670", "5689", "5680", "5690", "5789", "5780", "5790", "5890"
+        ];
+
+        let ladoAtual = "direita"; 
+
+        function renderizarGrid(matrizTotal) {
+            const grid = document.getElementById('gridMilhares');
+            grid.innerHTML = '';
+            
+            const matrizFinal = isModoTeste ? matrizTotal.slice(0, 25) : matrizTotal;
+
+            matrizFinal.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'milhar';
+                div.textContent = m;
+                div.setAttribute('data-val', m);
+                grid.appendChild(div);
+            });
+        }
+
+        function trocarLado() {
+            const btn = document.getElementById('btnTrocaLado');
+            const titulo = document.getElementById('tituloPagina');
+            const subtitulo = document.getElementById('subtituloPagina');
+            const msgVitoria = document.getElementById('msgVitoria');
+            const input = document.getElementById('sorteioInput');
+
+            input.value = '';
+
+            if (ladoAtual === "direita") {
+                ladoAtual = "esquerda";
+                renderizarGrid(milharesEsquerda);
+                btn.textContent = "TROCA PARA O LADO DIREITO";
+                titulo.textContent = "Estratégia da Esquerda do Guinho";
+                subtitulo.textContent = "Desdobramento 6 ao 0 + Injeção 1 ao 5";
+                msgVitoria.textContent = "ACERTOU UMA MILHAR NA ESQUERDA INVERTIDA!";
+            } else {
+                ladoAtual = "direita";
+                renderizarGrid(milharesDireita);
+                btn.textContent = "TROCA PARA O LADO ESQUERDO";
+                titulo.textContent = "Estratégia da Direita do Guinho";
+                subtitulo.textContent = "Desdobramento 1 ao 5 + Injeção 6 ao 0";
+                msgVitoria.textContent = "ACERTOU UMA MILHAR NA DIREITA INVERTIDA!";
+            }
+        }
+
+        function conferir() {
+            const input = document.getElementById('sorteioInput').value;
+            
+            if(input.length !== 4) {
+                alert("Por favor, digite exatamente 4 números do sorteio.");
+                return;
+            }
+
+            const arraySorteio = input.split('').sort().join('');
+            let teveAcerto = false;
+            const divs = document.querySelectorAll('.milhar');
+            
+            divs.forEach(d => d.classList.remove('pulse'));
+
+            divs.forEach(d => {
+                const valorMilhar = d.getAttribute('data-val');
+                const arrayMilhar = valorMilhar.split('').sort().join('');
+                
+                if(arraySorteio === arrayMilhar) {
+                    d.classList.add('pulse');
+                    teveAcerto = true;
+                }
+            });
+
+            if(teveAcerto) {
+                setTimeout(() => {
+                    document.getElementById('winModal').style.display = 'flex';
+                }, 800);
+            } else {
+                if(isModoTeste) {
+                    alert("Não encontrada nos 25 jogos. Lembre-se: Você está na versão de teste (50% da matriz oculta). Compre o VIP para a garantia de 100%!");
+                } else {
+                    alert("Infelizmente não foi desta vez. Nenhuma milhar invertida encontrada na matriz.");
+                }
+            }
+        }
+
+        function fecharPopup() {
+            document.getElementById('winModal').style.display = 'none';
+        }
+
+        async function copiarJogos() {
+            const matrizAtual = ladoAtual === 'direita' ? milharesDireita : milharesEsquerda;
+            const textoFormatado = matrizAtual.join(' ');
+
+            try {
+                await navigator.clipboard.writeText(textoFormatado);
+                alert("Jogos copiados com sucesso!\n\nAgora é só colar no seu site de apostas favorito.");
+            } catch (err) {
+                prompt("Seu navegador não suporta cópia automática. Copie o texto abaixo:", textoFormatado);
+            }
+        }
+    </script>
+</body>
+</html>
